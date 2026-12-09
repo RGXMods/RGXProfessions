@@ -30,17 +30,23 @@ assert(loadstring(bw:sub(s, e - 1)))()
 local Build = RGXProf.BookWindow.BuildMaterialEntries
 
 local function reagents(n) local t = {} for i = 1, n do t[i] = { itemID = i } end return t end
-local e0 = Build(reagents(0), true)
-check(#e0 == 2 and e0[1].kind == "empty" and e0[2].kind == "summary", "no reagent data still shows the summary")
-local e3 = Build(reagents(3), true)
-check(#e3 == 4 and e3[4].kind == "summary", "3 reagents then the summary")
-local e7 = Build(reagents(7), true)
-check(#e7 == 8 and e7[7].kind == "reagent" and e7[8].kind == "summary", "7 reagents plus summary fill all 8 rows")
-local e10 = Build(reagents(10), true)
-check(#e10 == 8, "never more than the card's 8 rows, got " .. #e10)
+local e0 = Build(reagents(0))
+check(#e0 == 1 and e0[1].kind == "empty", "no reagent data shows only the empty row")
+local e3 = Build(reagents(3))
+check(#e3 == 3 and e3[3].kind == "reagent", "3 current-step reagents, no route summary row")
+local e7 = Build(reagents(7))
+check(#e7 == 7 and e7[7].kind == "reagent", "7 reagents fit the card without a summary row")
+local e10 = Build(reagents(10))
+check(#e10 == 7 and e10[7].kind == "more" and e10[7].hidden == 4,
+  "more than 7 reagents collapse to 6 plus a +4 more row, got " .. #e10)
+for _, entries in ipairs({ e0, e3, e7, e10 }) do
+  for _, entry in ipairs(entries) do
+    check(entry.kind ~= "summary", "individual steps never render a to-max summary entry")
+  end
+end
 check(e10[7].kind == "more" and e10[7].hidden == 4, "overflow row counts the hidden reagents (10 - 6)")
-check(e10[8].kind == "summary", "summary stays visible when there are many reagents")
-local noSummary = Build(reagents(3), false)
-check(#noSummary == 3, "no summary row when there is nothing to total")
+check(e10[8] == nil, "no summary row is appended after the overflow row")
+local legacyArg = Build(reagents(3), true)
+check(#legacyArg == 3 and legacyArg[4] == nil, "the retired summary argument cannot add a summary row")
 
 print("MaterialsSummary test OK")

@@ -1104,11 +1104,12 @@ local function NearestNpc(candidates)
     return candidates[1]
 end
 
--- Which rows the Materials card shows, in order. The card has 8 rows: reagents first
--- (6 plus a "+ N more" row when there are more than 7), then the optional to-max
--- summary, so the summary always fits. Pure function; see tests/MaterialEntries.test.lua.
+-- Which rows the Materials card shows, in order. The card has 8 rows for the
+-- CURRENT step only: reagents first (6 plus a "+ N more" row when there are
+-- more than 7). Route-wide to-max totals live only in the dedicated Materials
+-- to Max overview, never repeated on an individual step. Pure function.
 -- BEGIN MATERIAL ENTRIES
-function RGXProf.BookWindow.BuildMaterialEntries(reagents, hasSummary)
+function RGXProf.BookWindow.BuildMaterialEntries(reagents)
     local entries = {}
     reagents = reagents or {}
     if #reagents == 0 then
@@ -1121,9 +1122,6 @@ function RGXProf.BookWindow.BuildMaterialEntries(reagents, hasSummary)
         if #reagents > 7 then
             entries[#entries + 1] = { kind = "more", hidden = #reagents - 6 }
         end
-    end
-    if hasSummary then
-        entries[#entries + 1] = { kind = "summary" }
     end
     return entries
 end
@@ -1153,7 +1151,7 @@ RenderDetail = function(self)
     detail.title:SetText(Text() .. (step.name or ""))
 
     -- "Next up" card: the big number on the right is what to do now (crafts left, or points to gather),
-    -- the instruction line says it in words, and the ladder shows when the recipe stops giving skill.
+    -- and the instruction line says it in words.
     local fromSkill = math.max(step.minSkill, skill or step.minSkill)
     local crafts = 0
     if not skill or skill < step.maxSkill then
@@ -1179,14 +1177,10 @@ RenderDetail = function(self)
     detail.statLabel:SetText(statLabel)
     detail.instruct:SetText(instruct)
 
-    -- Skill-up ladder: orange below the first number, then yellow, green and grey at the numbers shown.
-    local c = step.colors
-    if c and c.y and c.g and c.r then
-        detail.ladder:SetText(string.format("%s%s|r  %s%d|r  %s%d|r  %s%d|r",
-            Dim(), RGXProf.L.LADDER_LABEL, "|cffffff00", c.y, "|cff40bf40", c.g, "|cff9d9d9d", c.r))
-    else
-        detail.ladder:SetText("")
-    end
+    -- The numeric yellow/green/grey ladder is retired on individual steps.
+    -- Difficulty colors stay on the route list and step progress, not as a
+    -- repeated threshold readout beside every craft.
+    detail.ladder:SetText("")
 
     -- Extra lines are only actionable facts: when you can train it, and Classic-style alternates.
     local lines = {}
@@ -1216,31 +1210,14 @@ RenderDetail = function(self)
     local displayCrafts = crafts > 0 and crafts or (RGXProf.DataManager:GetEstimatedCrafts(step.minSkill, step) or 1)
     local reagents = step.spellID and RGXProf.DataManager:GetReagentListWithDetails(step.spellID, displayCrafts) or {}
     reagents = reagents or {}
-    -- "To max" totals with live bag counts, one compact row at the end of the card.
-    local summaryText
-    local okS, summary = pcall(function()
-        return RGXProf.DataManager:GetRemainingMaterialsSummary(skill or step.minSkill, path)
-    end)
-    if okS and summary and summary.items > 0 then
-        local color = summary.missing == 0 and C("success") or C("warning")
-        summaryText = Dim() .. string.format(RGXProf.L.MATS_TO_MAX_SUMMARY, summary.skillCap, summary.items)
-        if summary.countsKnown == false then
-            summaryText = summaryText .. " " .. Dim() .. RGXProf.L.LOADING
-        else
-            summaryText = summaryText .. " " .. color .. string.format(RGXProf.L.MATS_STILL_NEEDED, summary.missing)
-        end
-    end
-    local entries = RGXProf.BookWindow.BuildMaterialEntries(reagents, summaryText ~= nil)
+    -- No route-wide Materials-to-Max summary is calculated for a step page;
+    -- the dedicated overview owns that aggregation.
+    local entries = RGXProf.BookWindow.BuildMaterialEntries(reagents)
     for i = 1, 8 do
         local row = detail.materials[i]
         local entry = entries[i]
         row.itemID, row.need, row.have = nil, nil, nil
-        if entry and entry.kind == "summary" then
-            row.icon:Hide()
-            row.name:SetText(summaryText)
-            row.count:SetText("")
-            row:Show()
-        elseif entry and entry.kind == "more" then
+        if entry and entry.kind == "more" then
             row.icon:Hide()
             row.name:SetText(Dim() .. string.format("+ %d more", entry.hidden))
             row.count:SetText("")
@@ -1848,7 +1825,7 @@ function RGXProf.BookWindow:RefreshLocation()
     RenderDetail(self)
 end
 
--- Re-render only the detail page (counts and to-max totals) after a bag change.
+-- Re-render only the detail page (current-step counts) after a bag change.
 function RGXProf.BookWindow:RefreshMaterials()
     local f = self.frame
     if not f or not f:IsShown() then return end
