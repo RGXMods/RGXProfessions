@@ -36,6 +36,9 @@ check(probe.clientBar == true, "explicit native-header flags survive fixture loo
 function CreateFrame(kind, _, parent) return widget(kind, parent) end
 UIParent = widget("Frame")
 GameTooltip = widget("Tooltip")
+-- Pin the own-brand path: the framework's global theme override is ON by
+-- default and would resolve every brand to the shared preset and square style.
+RGXFrameworkDB = { themeOverride = false }
 local modules = {}
 RGXFramework = { RegisterModule = function(_, name, m) modules[name] = m end }
 assert(loadfile(path))("RGX-Framework", RGXFramework)
