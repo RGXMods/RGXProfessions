@@ -130,6 +130,15 @@ end
 --          the operator's crash reproduced on (SetMinResize is nil).
 local function makeWindowFrame()
     local frame = makeFrame()
+    -- The real client fires OnSizeChanged whenever SetSize changes the frame.
+    -- Reproduce that seam so the drag-time suppression is actually exercised.
+    local nativeSetSize = frame.SetSize
+    frame.SetSize = function(self, width, height)
+        nativeSetSize(self, width, height)
+        frame.sizeChanges = (frame.sizeChanges or 0) + 1
+        local handler = self.scripts and self.scripts.OnSizeChanged
+        if handler then handler(self) end
+    end
     if mode == "modern" then
         frame.resizeBounds = nil
         frame.SetResizeBounds = function(_, minW, minH, maxW, maxH)
@@ -255,6 +264,7 @@ local function runCase(savedSize, label)
     window.width, window.height = 0, 0
     window.sizer = nil
     window.resizeBounds = nil
+    window.sizeChanges = 0
     calls = {}
 
     -- UI/Theme.lua loads before BookWindow in the TOC; BookWindow reads the brand pair at load.
@@ -360,10 +370,15 @@ if c6 then
             "sizer-wired: grip registered OnDragStart after bounded init")
         local drag = window.sizer.scripts["OnDragStart"]
         local okDrag = pcall(function() drag(window.sizer) end)
-        check(window._sizing == true, "sizer-wired: pages are not rebuilt mid-drag (rebuild is deferred to release)")
+        check(window._sizing == true, "sizer-wired: drag marks the window as sizing")
         local upd = window.sizer.scripts["OnUpdate"]
         if okDrag and upd then
+            -- SetSize triggers OnSizeChanged in this fixture. While sizing,
+            -- the real handler must return before arranging any page.
+            window.sizeChanges = 0
             local okUpd = pcall(function() upd(window.sizer) end)
+            check(okUpd and window.sizeChanges > 0 and window._sizing == true,
+                "sizer-wired: drag fires OnSizeChanged while the reflow guard stays active")
             check(okUpd and window.width >= MIN_W and window.width <= MAX_W
                 and window.height >= MIN_H and window.height <= MAX_H,
                 "sizer-wired: drag-time clamp still bounds the window (got "
@@ -376,6 +391,9 @@ if c6 then
                 and saved[1] == window.width and saved[2] == window.height,
                 "sizer-wired: drag release persists bookSize ("
                 .. tostring(saved and saved[1]) .. "x" .. tostring(saved and saved[2]) .. ")")
+            local pos = RGXProf_Settings.bookPosition
+            check(okStop and type(pos) == "table" and type(pos[2]) == "string",
+                "sizer-wired: drag release persists a serializable relative frame name")
         else
             check(false, "sizer-wired: drag scripts runnable")
         end

@@ -123,6 +123,32 @@ check(not matsSrc:find("SetPanelColor({ sr, sg, sb }", 1, true) and not matsSrc:
 check(not matsSrc:find("self.bg:SetColorTexture(BRAND", 1, true), "row hover is a grey wash, not red")
 check(matsSrc:find("local BG_ALPHA = 1.0", 1, true), "opaque grey fill")
 check(matsSrc:find("RGXProf.NewButton(parent", 1, true), "rank tabs are framework buttons")
+-- Six live ranks at the minimum window width: every tab must remain inside the
+-- bar and the wrapped header/list handoff must not overlap.
+local six = {}
+for i, cap in ipairs({ 50, 75, 100, 150, 225, 300 }) do
+  six[i] = { skillCap = cap, label = "Rank " .. cap, items = {}, missing = 0, ready = 0, needed = 0, have = 0 }
+end
+liveTiers = six
+MW:Show({ icon = 1, name = "Tailoring", currentSkill = 1, path = { { maxSkill = 300 } } })
+MW:SetSize(240, 200)
+check(#f.tabs == 6, "six remaining ranks create six tabs")
+local firstTab, lastTab = f.tabs[1], f.tabs[6]
+check(firstTab.points[1][4] == 0 and lastTab.points[1][4] + lastTab.w <= 240,
+  "six rank tabs fit the minimum-width bar")
+check(#f.list.points == 2 and f.list.points[2][1] == "BOTTOMRIGHT",
+  "the list keeps one top and one bottom anchor after header layout")
+
+-- New position records name their relative frame; old four-field records still load.
+RGXProf_Settings.matsPosition = { "TOPLEFT", "UIParent", "TOPLEFT", 50, 60 }
+MW:Place()
+check(f.points[1][2] == UIParent and f.points[1][4] == 50 and f.points[1][5] == 60,
+  "five-field position restores against its serialized parent")
+RGXProf_Settings.matsPosition = { "TOPLEFT", "TOPLEFT", 20, 30 }
+MW:Place()
+check(f.points[1][2] == UIParent and f.points[1][4] == 20 and f.points[1][5] == 30,
+  "legacy four-field position keeps loading against UIParent")
+
 MW:Hide()
 check(not f:IsShown(), "hides")
 print("MatsWindow.test OK")

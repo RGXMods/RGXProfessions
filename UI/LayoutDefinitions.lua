@@ -192,7 +192,7 @@ RGXProf.Layouts.MainWindow.Instructions_TextBlock = {
           fillParentWidth = true,
           height = RGXProf.Layouts.Defaults.icon.height,
           font = RGXProf.Layouts.Defaults.fonts.medium,
-          color = RGXProf.Constants.Colors.RGB.BRN,
+          color = RGXProf.Constants.Colors.RGB.WHT,
           text = "Testing body"
         }
     }
@@ -349,7 +349,7 @@ local function Reagent_Slot_Layout(id)
         name = "Reagent"..id,
         layout = "horizontal",
         children = {
-            { kind = "IconSection", name = "Reagent"..id.."_Icon", tooltipIntent = "ReagentTooltip"},
+            { kind = "IconSection", name = "Reagent"..id.."_Icon", width = 32, tooltipIntent = "ReagentTooltip"},
             { kind = "FontString", name = "Reagent"..id.."_ItemName",
               font = RGXProf.Layouts.Defaults.fonts.medium,
               color = RGXProf.Constants.Colors.RGB.WHT,
@@ -422,7 +422,7 @@ RGXProf.Layouts.MainWindow.NextUp = {
           fillParentWidth = true
         },
         { kind = "FontString", name = "NextUp_Spell",
-          font = RGXProf.Layouts.Defaults.fonts.small, color = RGXProf.Constants.Colors.RGB["BRN"], text = "Next up recipe",
+          font = RGXProf.Layouts.Defaults.fonts.small, color = RGXProf.Constants.Colors.RGB.WHT, text = "Next up recipe",
           fillParentWidth = true,
           tooltipIntent = "NextUpTooltip"
         }

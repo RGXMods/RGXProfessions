@@ -13,6 +13,7 @@ local Design = _G.RGXDesign
 local WINDOW_WIDTH = 820   -- default: list column + a detail pane wide enough for the two-column cards
 local WINDOW_HEIGHT = 470  -- default and minimum auto height; the window grows to fit a taller page
 local LIST_WIDTH = 250
+local FOOTER_HEIGHT = 30
 local ROW_HEIGHT = 20
 local BANNER_HEIGHT = 22
 local HEADER_HEIGHT = 60
@@ -374,6 +375,19 @@ local function ClampSize(width, height)
     return width, height
 end
 
+-- Persist an anchor with a stable frame name. A frame userdata is not
+-- serializable in SavedVariables; the old code stored one and only survived
+-- reload because its usual parent happened to be UIParent.
+local function PersistBookPosition(frame)
+    local point, relativeTo, relativePoint, x, y = frame:GetPoint(1)
+    if not point then return end
+    local parent = "UIParent"
+    if relativeTo and relativeTo ~= UIParent and relativeTo.GetName then
+        parent = relativeTo:GetName() or "UIParent"
+    end
+    RGXProf_Settings.bookPosition = { point, parent, relativePoint or point, x or 0, y or 0 }
+end
+
 -- Apply all four resize bounds at window initialization, capability-guarded
 -- the way RegisterEventSafe guards event registration: never call a client
 -- API without probing it first. Where the client exposes the modern
@@ -416,8 +430,7 @@ local function BuildFrame(self)
     f:SetScript("OnDragStart", function(s) s:StartMoving() end)
     f:SetScript("OnDragStop", function(s)
         s:StopMovingOrSizing()
-        local point, relFrame, relPoint, x, y = s:GetPoint()
-        RGXProf_Settings.bookPosition = { point, relFrame, relPoint, x, y }
+        PersistBookPosition(s)
     end)
 
     -- Resizable window: a bottom-right grip sizes the frame with a manual
@@ -465,6 +478,9 @@ local function BuildFrame(self)
         s:SetScript("OnUpdate", nil)
         f._sizing = false
         RGXProf_Settings.bookSize = { f:GetWidth(), f:GetHeight() }
+        -- Resizing pins the top-left to UIParent. Persist that position too,
+        -- otherwise a window resized from CENTER reopened re-centered.
+        PersistBookPosition(f)
         -- One rebuild at the final size.
         if f.landing:IsShown() then BuildLanding(self) end
         if f.guide:IsShown() then RenderDetail(self) end
@@ -649,6 +665,9 @@ local function BuildFrame(self)
     -- pass re-queries crafts, reagents, and vendors). A pending rebuild is
     -- flushed on sizer release so content settles at the final size.
     f:HookScript("OnSizeChanged", function()
+        -- The sizer rebuilds once on release; rebuilding on every drag frame
+        -- made resizing stutter and could query recipes repeatedly.
+        if f._sizing then return end
         if f.landing:IsShown() then BuildLanding(self) end
         if f.guide:IsShown() then LayoutDetail(self) end
     end)
@@ -656,7 +675,7 @@ local function BuildFrame(self)
     -- Guide view: left step list + right detail.
     f.guide = CreateFrame("Frame", nil, f)
     f.guide:SetPoint("TOPLEFT", f.progress, "BOTTOMLEFT", INSET - 1, -(INSET + 4))
-    f.guide:SetPoint("BOTTOMRIGHT", -(INSET + edge - 1), 12 + 26 + INSET + edge - 1) -- room for the footer row under the list
+    f.guide:SetPoint("BOTTOMRIGHT", -(INSET + edge - 1), 12 + FOOTER_HEIGHT + INSET + edge - 1) -- room for the footer row under the list
     f.guide:Hide()
 
     -- Rounded panel behind the recipe list column: the same nine-slice
@@ -857,7 +876,7 @@ local UI = assert(_G.RGXUI, "RGXProf: RGXUI unavailable")
     -- anchored to the list panel's own edges so they always line up with that column.
     local FOOTER_GAP = INSET
     local footerW = math.floor((LIST_WIDTH - FOOTER_GAP) / 2)
-    f.backBtn = NewButton(f, RGXProf.L.BTN_BACK_PROFESSIONS, footerW, 26)
+    f.backBtn = NewButton(f, RGXProf.L.BTN_BACK_PROFESSIONS, footerW, FOOTER_HEIGHT)
     f.backBtn:SetPoint("TOPLEFT", f.stepPanel, "BOTTOMLEFT", 0, -INSET)
     f.backBtn:SetTooltip("Back", RGXProf.L.TIP_BACK)
     f.backBtn:SetScript("OnClick", function()
@@ -865,13 +884,19 @@ local UI = assert(_G.RGXUI, "RGXProf: RGXUI unavailable")
         RGXProf.BookWindow:Show()
     end)
 
-    f.matsBtn = NewButton(f, RGXProf.L.BTN_MATS_TO_MAX, footerW, 26)
+    f.matsBtn = NewButton(f, RGXProf.L.BTN_MATS_TO_MAX, footerW, FOOTER_HEIGHT)
     f.matsBtn:SetPoint("TOPRIGHT", f.stepPanel, "BOTTOMRIGHT", 0, -INSET)
     AttachBack(f.backBtn)
     AttachBack(f.matsBtn)
-    -- Small font so longer translations ("Matériaux jusqu'au maximum") still fit the half width.
+    -- Small font and wrapping so longer translations ("Matériaux jusqu'au maximum")
+    -- occupy two centred lines inside the half-width footer button.
     for _, b in ipairs({ f.backBtn, f.matsBtn }) do
-        if b.label and b.label.SetFontObject then b.label:SetFontObject("GameFontNormalSmall") end
+        if b.label then
+            if b.label.SetFontObject then b.label:SetFontObject("GameFontNormalSmall") end
+            if b.label.SetWidth then b.label:SetWidth(footerW - 12) end
+            if b.label.SetWordWrap then b.label:SetWordWrap(true) end
+            if b.label.SetJustifyH then b.label:SetJustifyH("CENTER") end
+        end
     end
     f.matsBtn:SetTooltip(RGXProf.L.BTN_MATS_TO_MAX, RGXProf.L.TIP_MATS_TO_MAX)
     f.matsBtn:SetScript("OnClick", function()
@@ -1466,7 +1491,7 @@ BuildLanding = function(self)
     for i = #professions + 1, #landing._buttons do
         landing._buttons[i]:Hide()
     end
-    self.frame.landingHint:SetText(Dim() .. "Choose a profession to open its leveling path.")
+    self.frame.landingHint:SetText(Dim() .. RGXProf.L.CHOOSE_PROFESSION)
     self.frame.landingHint:ClearAllPoints()
     self.frame.landingHint:SetPoint("TOP", landing, "TOP", 0, -INSET)
 
@@ -1604,7 +1629,7 @@ function RGXProf.BookWindow:OpenProfession(professionID)
 end
 
 -- Chrome around the guide content: header + progress strip above, footer buttons below, and the paddings.
-local CHROME_HEIGHT = HEADER_HEIGHT + 14 + (INSET + 4) + (12 + 26 + INSET)
+local CHROME_HEIGHT = HEADER_HEIGHT + 14 + (INSET + 4) + (12 + FOOTER_HEIGHT + INSET)
 
 --- Window height for a guide page: the taller of the step list and the detail content plus the chrome,
 --- clamped to [minH, maxH]. Pure, so it is unit-tested.
@@ -1750,8 +1775,9 @@ function RGXProf.BookWindow:Show()
     if RGXProf_Settings.bookPosition then
         local pos = RGXProf_Settings.bookPosition
         pcall(function()
+            local parent = type(pos[2]) == "string" and _G[pos[2]] or UIParent
             self.frame:ClearAllPoints()
-            self.frame:SetPoint(pos[1], pos[2] or UIParent, pos[3], pos[4], pos[5])
+            self.frame:SetPoint(pos[1], parent or UIParent, pos[3], pos[4], pos[5])
         end)
     end
 

@@ -212,12 +212,12 @@ local function BuildWindow(self)
     f.tierHeader:SetPoint("TOPLEFT", PAD + 2, -totalsY)
     f.tierHeader:SetPoint("RIGHT", f, "RIGHT", -PAD, 0)
     f.tierHeader:SetJustifyH("LEFT")
-    f.tierHeader:SetWordWrap(false)
+    f.tierHeader:SetWordWrap(true)
     f.totals = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.totals:SetPoint("TOPLEFT", f.tierHeader, "BOTTOMLEFT", 0, -2)
     f.totals:SetPoint("RIGHT", f, "RIGHT", -PAD, 0)
     f.totals:SetJustifyH("LEFT")
-    f.totals:SetWordWrap(false)
+    f.totals:SetWordWrap(true)
     f.bar = CreateFrame("StatusBar", nil, f)
     f.bar:SetPoint("TOPLEFT", f.totals, "BOTTOMLEFT", 0, -4)
     f.bar:SetPoint("RIGHT", f, "RIGHT", -PAD - 2, 0)
@@ -302,11 +302,17 @@ local function BuildWindow(self)
         g:SetScript("OnUpdate", nil)
         if RGXProf_Settings then
             RGXProf_Settings.matsSize = { f:GetWidth(), f:GetHeight() }
-            local point, _, relPoint, x, y = f:GetPoint()
-            RGXProf_Settings.matsPosition = { point, relPoint, x, y }
+            local point, relFrame, relPoint, x, y = f:GetPoint(1)
+            local parent = "UIParent"
+            if relFrame and relFrame ~= UIParent and relFrame.GetName then
+                parent = relFrame:GetName() or "UIParent"
+            end
+            RGXProf_Settings.matsPosition = { point, parent, relPoint, x, y }
         end
     end)
-    f:SetScript("OnSizeChanged", function() if W._tiers then W:LayoutTabs(W._tiers) end end)
+    f:SetScript("OnSizeChanged", function()
+        if W._tiers then W:LayoutHeader(); W:LayoutTabs(W._tiers) end
+    end)
 
     f.rows = {}
     self.frame = f
@@ -380,15 +386,44 @@ function W:Place()
     f:ClearAllPoints()
     local saved = RGXProf_Settings and RGXProf_Settings.matsPosition
     if type(saved) == "table" and saved[1] then
-        f:SetPoint(saved[1], UIParent, saved[2] or saved[1], saved[3] or 0, saved[4] or 0)
+        if #saved >= 5 then
+            local parent = type(saved[2]) == "string" and _G[saved[2]] or UIParent
+            f:SetPoint(saved[1], parent or UIParent, saved[3] or saved[1], saved[4] or 0, saved[5] or 0)
+        else
+            -- Migration for the old four-field record, which omitted the relative frame.
+            f:SetPoint(saved[1], UIParent, saved[2] or saved[1], saved[3] or 0, saved[4] or 0)
+        end
         return
     end
     local book = RGXProf.BookWindow and RGXProf.BookWindow.frame
     if book and book:IsShown() then
-        f:SetPoint("TOPLEFT", book, "TOPRIGHT", 8, 0)
+        local right = book.GetRight and book:GetRight()
+        local screen = UIParent and UIParent.GetWidth and UIParent:GetWidth()
+        local width = f:GetWidth() > 0 and f:GetWidth() or WIDTH
+        if type(right) == "number" and type(screen) == "number" and right + 8 + width > screen then
+            f:SetPoint("TOPRIGHT", book, "TOPLEFT", -8, 0)
+        else
+            f:SetPoint("TOPLEFT", book, "TOPRIGHT", 8, 0)
+        end
     else
         f:SetPoint("CENTER")
     end
+end
+
+--- Keep the list below the wrapped rank/totals text, including long localizations.
+function W:LayoutHeader()
+    local f = self.frame
+    if not f or not f.tierHeader or not f.totals or not f.list then return end
+    local function lineHeight(fontString)
+        local h = fontString.GetStringHeight and fontString:GetStringHeight()
+        return type(h) == "number" and math.max(12, h) or 12
+    end
+    local headerH, totalsH = lineHeight(f.tierHeader), lineHeight(f.totals)
+    local totalsY = HEADER_H + 6 + TAB_H + 6
+    local listTop = totalsY + headerH + 2 + totalsH + 4 + 3 + 8
+    f.list:ClearAllPoints()
+    f.list:SetPoint("TOPLEFT", PAD, -listTop)
+    f.list:SetPoint("BOTTOMRIGHT", -PAD, PAD + 6)
 end
 
 -- Tabs show just the skill level the rank reaches.
@@ -506,6 +541,7 @@ function W:Refresh()
         end
         self:RenderRows(selected)
     end
+    self:LayoutHeader()
 
     -- Successful item-data responses and bag changes refresh through Inventory.
     -- No retry timers or polling are needed for names/counts.
