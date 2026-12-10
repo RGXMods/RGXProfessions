@@ -91,3 +91,21 @@ check(toc:find("UI/Theme.lua", 1, true) and not toc:find("RoundedButton", 1, tru
 local maj, min = toc:match("X%-RGX%-Framework%-MinVersion: (%d+)%.(%d+)")
 check(maj and (tonumber(maj) > 2 or (tonumber(maj) == 2 and tonumber(min) >= 19)), "the addon requires the framework with the card header switch and the brand API (2.19.0 or newer)")
 print("RoundedTheme (buttons/textures) OK")
+
+-- 4. Legacy guide layout regressions: icons consume their real horizontal width,
+-- scroll art has one geometry owner, body copy is not recoloured as a title, and
+-- a themed recipe card never assumes a texture overlay.
+local defs = read("UI/LayoutDefinitions.lua")
+check(defs:find('kind = "IconSection", name = "Reagent"..id.."_Icon", width = 32', 1, true),
+  "reagent icons reserve their 32px width in the horizontal layout")
+local bodyLine = defs:match('name = "Instructions_Body",[^}]-color = ([^,]+)')
+check(bodyLine == "RGXProf.Constants.Colors.RGB.WHT", "instruction body text stays light body copy")
+local nextLine = defs:match('name = "NextUp_Spell",[^}]-color = ([^,]+)')
+check(nextLine == "RGXProf.Constants.Colors.RGB.WHT", "next-up recipe text stays light body copy")
+local manager = read("UI/LayoutManager.lua")
+check(not manager:find("scroll:SetSize(parent:GetWidth()-16", 1, true)
+  and manager:find('scroll:SetPoint("TOPLEFT", container, "TOPLEFT", 6, -6)', 1, true),
+  "scrolling content has one card owner and explicit inset anchors")
+local recipes = read("UI/Sections/Recipes.lua")
+check(recipes:find("if parent.texture then", 1, true), "recipe rendering tolerates themed cards without a texture overlay")
+print("Legacy guide layout regressions OK")

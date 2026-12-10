@@ -344,7 +344,12 @@ function RGXProf.LayoutManager:CreateScrollFrame(parent, childInfo, context)
     end
 
     local scroll = CreateFrame("ScrollFrame", childInfo.name, container, "UIPanelScrollFrameTemplate, BackdropTemplate")
-    scroll:SetSize(parent:GetWidth()-16, (childInfo.height or 90))
+    -- One geometry owner: the card border is the container and the scroll fills
+    -- it with the same six-pixel inset on every side. The old path sized the
+    -- scroll from the parent but anchored it nowhere, then drew a second card.
+    scroll:ClearAllPoints()
+    scroll:SetPoint("TOPLEFT", container, "TOPLEFT", 6, -6)
+    scroll:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -6, 6)
 
     local content = CreateFrame("Frame", childInfo.name.."_Content", scroll, "BackdropTemplate")
     content:SetSize(scroll:GetWidth(), scroll:GetHeight()-24)

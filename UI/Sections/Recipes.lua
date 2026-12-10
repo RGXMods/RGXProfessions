@@ -27,7 +27,11 @@ function RGXProf.Recipes:RenderRecipeSlot(slot, recipe, selectedSlot)
 
     bar.texture:SetColorTexture(recipe.skillColor.r, recipe.skillColor.g, recipe.skillColor.b, 1)
 
-    parent.texture:SetTexture(0, 0, 0, selected and 0.2 or 0.4)
-    
+    -- Themed sections paint their own card surface. Only the legacy flat
+    -- section owns a texture overlay, so render must not assume it exists.
+    if parent.texture then
+        parent.texture:SetTexture(0, 0, 0, selected and 0.2 or 0.4)
+    end
+
     parent:Show()
 end

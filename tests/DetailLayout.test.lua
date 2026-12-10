@@ -58,7 +58,7 @@ local function build(canvasW, textLen)
   return detail
 end
 
-for _, width in ipairs({ 380, 470, 600, 900 }) do
+for _, width in ipairs({ 345, 380, 470, 600, 900 }) do
   local detail = build(width, 12)
   local self = { frame = { detail = detail } }
   chunk()(self)
@@ -83,6 +83,17 @@ for _, width in ipairs({ 380, 470, 600, 900 }) do
   check(y(detail.ladder) > y(detail.instruct) and y(detail.stepBar) > y(detail.ladder), width .. ": instruction, ladder and bar stack in order")
   -- space under every card header: content starts below the framework's header, not flush against it
   check(-detail.locHeader.points[1][5] >= 8, width .. ": Where card content has breathing room under its header")
+end
+
+-- The real minimum canvas (~345px) must still fit a four-digit craft count without
+-- pressing the recipe name into the icon or the stat.
+do
+  local detail = build(345, 12)
+  detail.stat.text, detail.statLabel.text = "9999", "crafts"
+  chunk()({ frame = { detail = detail } })
+  local r = detail.recipeCard
+  check(detail.title.width + 44 + 10 + detail.stat.width <= r.width - 32 + 1,
+    "minimum width: a four-digit count, icon and recipe name share the top row")
 end
 
 -- A narrower window makes wrapped text taller, and the cards grow with it (no clipping).

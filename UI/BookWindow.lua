@@ -13,6 +13,7 @@ local Design = _G.RGXDesign
 local WINDOW_WIDTH = 820   -- default: list column + a detail pane wide enough for the two-column cards
 local WINDOW_HEIGHT = 470  -- default and minimum auto height; the window grows to fit a taller page
 local LIST_WIDTH = 250
+local FOOTER_HEIGHT = 30
 local ROW_HEIGHT = 20
 local BANNER_HEIGHT = 22
 local HEADER_HEIGHT = 60
@@ -674,7 +675,7 @@ local function BuildFrame(self)
     -- Guide view: left step list + right detail.
     f.guide = CreateFrame("Frame", nil, f)
     f.guide:SetPoint("TOPLEFT", f.progress, "BOTTOMLEFT", INSET - 1, -(INSET + 4))
-    f.guide:SetPoint("BOTTOMRIGHT", -(INSET + edge - 1), 12 + 26 + INSET + edge - 1) -- room for the footer row under the list
+    f.guide:SetPoint("BOTTOMRIGHT", -(INSET + edge - 1), 12 + FOOTER_HEIGHT + INSET + edge - 1) -- room for the footer row under the list
     f.guide:Hide()
 
     -- Rounded panel behind the recipe list column: the same nine-slice
@@ -875,7 +876,7 @@ local UI = assert(_G.RGXUI, "RGXProf: RGXUI unavailable")
     -- anchored to the list panel's own edges so they always line up with that column.
     local FOOTER_GAP = INSET
     local footerW = math.floor((LIST_WIDTH - FOOTER_GAP) / 2)
-    f.backBtn = NewButton(f, RGXProf.L.BTN_BACK_PROFESSIONS, footerW, 26)
+    f.backBtn = NewButton(f, RGXProf.L.BTN_BACK_PROFESSIONS, footerW, FOOTER_HEIGHT)
     f.backBtn:SetPoint("TOPLEFT", f.stepPanel, "BOTTOMLEFT", 0, -INSET)
     f.backBtn:SetTooltip("Back", RGXProf.L.TIP_BACK)
     f.backBtn:SetScript("OnClick", function()
@@ -883,13 +884,19 @@ local UI = assert(_G.RGXUI, "RGXProf: RGXUI unavailable")
         RGXProf.BookWindow:Show()
     end)
 
-    f.matsBtn = NewButton(f, RGXProf.L.BTN_MATS_TO_MAX, footerW, 26)
+    f.matsBtn = NewButton(f, RGXProf.L.BTN_MATS_TO_MAX, footerW, FOOTER_HEIGHT)
     f.matsBtn:SetPoint("TOPRIGHT", f.stepPanel, "BOTTOMRIGHT", 0, -INSET)
     AttachBack(f.backBtn)
     AttachBack(f.matsBtn)
-    -- Small font so longer translations ("Matériaux jusqu'au maximum") still fit the half width.
+    -- Small font and wrapping so longer translations ("Matériaux jusqu'au maximum")
+    -- occupy two centred lines inside the half-width footer button.
     for _, b in ipairs({ f.backBtn, f.matsBtn }) do
-        if b.label and b.label.SetFontObject then b.label:SetFontObject("GameFontNormalSmall") end
+        if b.label then
+            if b.label.SetFontObject then b.label:SetFontObject("GameFontNormalSmall") end
+            if b.label.SetWidth then b.label:SetWidth(footerW - 12) end
+            if b.label.SetWordWrap then b.label:SetWordWrap(true) end
+            if b.label.SetJustifyH then b.label:SetJustifyH("CENTER") end
+        end
     end
     f.matsBtn:SetTooltip(RGXProf.L.BTN_MATS_TO_MAX, RGXProf.L.TIP_MATS_TO_MAX)
     f.matsBtn:SetScript("OnClick", function()
@@ -1484,7 +1491,7 @@ BuildLanding = function(self)
     for i = #professions + 1, #landing._buttons do
         landing._buttons[i]:Hide()
     end
-    self.frame.landingHint:SetText(Dim() .. "Choose a profession to open its leveling path.")
+    self.frame.landingHint:SetText(Dim() .. RGXProf.L.CHOOSE_PROFESSION)
     self.frame.landingHint:ClearAllPoints()
     self.frame.landingHint:SetPoint("TOP", landing, "TOP", 0, -INSET)
 
@@ -1622,7 +1629,7 @@ function RGXProf.BookWindow:OpenProfession(professionID)
 end
 
 -- Chrome around the guide content: header + progress strip above, footer buttons below, and the paddings.
-local CHROME_HEIGHT = HEADER_HEIGHT + 14 + (INSET + 4) + (12 + 26 + INSET)
+local CHROME_HEIGHT = HEADER_HEIGHT + 14 + (INSET + 4) + (12 + FOOTER_HEIGHT + INSET)
 
 --- Window height for a guide page: the taller of the step list and the detail content plus the chrome,
 --- clamped to [minH, maxH]. Pure, so it is unit-tested.
