@@ -374,6 +374,19 @@ local function ClampSize(width, height)
     return width, height
 end
 
+-- Persist an anchor with a stable frame name. A frame userdata is not
+-- serializable in SavedVariables; the old code stored one and only survived
+-- reload because its usual parent happened to be UIParent.
+local function PersistBookPosition(frame)
+    local point, relativeTo, relativePoint, x, y = frame:GetPoint(1)
+    if not point then return end
+    local parent = "UIParent"
+    if relativeTo and relativeTo ~= UIParent and relativeTo.GetName then
+        parent = relativeTo:GetName() or "UIParent"
+    end
+    RGXProf_Settings.bookPosition = { point, parent, relativePoint or point, x or 0, y or 0 }
+end
+
 -- Apply all four resize bounds at window initialization, capability-guarded
 -- the way RegisterEventSafe guards event registration: never call a client
 -- API without probing it first. Where the client exposes the modern
@@ -416,8 +429,7 @@ local function BuildFrame(self)
     f:SetScript("OnDragStart", function(s) s:StartMoving() end)
     f:SetScript("OnDragStop", function(s)
         s:StopMovingOrSizing()
-        local point, relFrame, relPoint, x, y = s:GetPoint()
-        RGXProf_Settings.bookPosition = { point, relFrame, relPoint, x, y }
+        PersistBookPosition(s)
     end)
 
     -- Resizable window: a bottom-right grip sizes the frame with a manual
@@ -465,6 +477,9 @@ local function BuildFrame(self)
         s:SetScript("OnUpdate", nil)
         f._sizing = false
         RGXProf_Settings.bookSize = { f:GetWidth(), f:GetHeight() }
+        -- Resizing pins the top-left to UIParent. Persist that position too,
+        -- otherwise a window resized from CENTER reopened re-centered.
+        PersistBookPosition(f)
         -- One rebuild at the final size.
         if f.landing:IsShown() then BuildLanding(self) end
         if f.guide:IsShown() then RenderDetail(self) end
@@ -649,6 +664,9 @@ local function BuildFrame(self)
     -- pass re-queries crafts, reagents, and vendors). A pending rebuild is
     -- flushed on sizer release so content settles at the final size.
     f:HookScript("OnSizeChanged", function()
+        -- The sizer rebuilds once on release; rebuilding on every drag frame
+        -- made resizing stutter and could query recipes repeatedly.
+        if f._sizing then return end
         if f.landing:IsShown() then BuildLanding(self) end
         if f.guide:IsShown() then LayoutDetail(self) end
     end)
@@ -1750,8 +1768,9 @@ function RGXProf.BookWindow:Show()
     if RGXProf_Settings.bookPosition then
         local pos = RGXProf_Settings.bookPosition
         pcall(function()
+            local parent = type(pos[2]) == "string" and _G[pos[2]] or UIParent
             self.frame:ClearAllPoints()
-            self.frame:SetPoint(pos[1], pos[2] or UIParent, pos[3], pos[4], pos[5])
+            self.frame:SetPoint(pos[1], parent or UIParent, pos[3], pos[4], pos[5])
         end)
     end
 
