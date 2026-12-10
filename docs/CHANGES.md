@@ -1,3 +1,12 @@
+## v0.4.15 - 2026-12-10
+
+Requires **RGX-Framework 2.20.0 or later**.
+
+- The book saves a serializable position and persists its position after a resize, so reopening or `/reload` restores the same size and location. It no longer rebuilds the detail pane on every resize frame.
+- Footer translations wrap inside their buttons, and the landing hint uses the existing localized text.
+- Detail cards remain readable at the real minimum width, including four-digit craft counts. Materials to Max handles all six ranks at its minimum width, wraps long headers, and restores its saved position against the correct parent.
+- Scrolling guide content now has one card owner and explicit inset anchors. Reagent rows reserve their icon width, body copy keeps readable body colour, and themed recipe cards no longer require a texture overlay.
+
 ## v0.4.14 - 2026-11-25
 
 Requires **RGX-Framework 2.20.0 or later**.
