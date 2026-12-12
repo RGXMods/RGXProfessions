@@ -1,76 +1,108 @@
-# <img src="Media/RGXLogo.png" width="25" height="25"> <span style="color:#8B1538">R</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span> <span style="color:#3598db">|</span> <span style="color:#ED6B85">Profession Leveling Guide</span>
+<div align="center">
 
-## <img src="Media/kiwi.gif" height="20"> <span style="color:#8B1538">R</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span> <span style="color:#4ecdc4">Mods</span> <span style="color:#3598db">-</span> [<span style="color:#8B1538">R</span><span style="color:#7598b6">ealm</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span>](https://realmgx.com) <span style="color:#ED6B85">Community Project</span>
+<img src="Media/RGXLogo.png" alt="RGX Professions logo" width="144">
 
-**<span style="color:#ED6B85">"The profession leveling bible."</span> <span style="color:#e67e23">- Now in</span> <span style="color:#06c">World of Warcraft</span><span style="color:#e67e23">!</span>**
+# <span style="color:#8B1538">R</span><span style="color:#8B1538">G</span><span style="color:#8B1538">X</span> <span style="color:#3598db">|</span> <span style="color:#ED6B85">Professions</span>
 
-The profession leveling bible for **WoW Forever**. Open the book, pick a profession, and see exactly what to craft or gather next, how many of it, what it takes, and where to get it.
+### <span style="color:#e67e23">The profession leveling guide for WoW Forever</span>
 
-<img src="Media/RGXLogo.png" width="96" height="96" align="right"> **The Kiwi Says:** *"Open the book, follow the page, watch the bars fill. Bwwiiiee."*
+[![Release](https://img.shields.io/github/v/release/RGXMods/RGXProfessions?style=for-the-badge&logo=github&color=8B1538)](https://github.com/RGXMods/RGXProfessions/releases)
+[![WoW Forever](https://img.shields.io/badge/WoW-Forever-58be81?style=for-the-badge&logo=worldofwarcraft&logoColor=white)](https://worldofwarcraft.blizzard.com/)
+[![License](https://img.shields.io/github/license/RGXMods/RGXProfessions?style=for-the-badge&color=2dc26b)](LICENSE)
 
-## What you get
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=flat-square&logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/rgx-profession-leveling-guide)
+[![Discord](https://img.shields.io/badge/Discord-RealmGX-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/N7kdKAHVVF)
 
-- **The book.** One window with a tile for each of the twelve professions, showing your live skill and a progress bar. Click a tile to open its 1-300 leveling path.
-- **Next up, at a glance.** The step you are on shows the number of crafts (or points) still to go, the instruction in one line, when the recipe stops giving skill-ups, and a progress bar through the step.
-- **Materials with live counts.** Every reagent for the step with what you have against what you need, an item tooltip on hover, and a total for everything left to reach the cap.
-- **Materials to Max.** A compact overlay with a tab for each rank still to come, a totals bar and a Material / Have / Need list. Drag the corner to resize it, hold Ctrl and scroll to scale it, and use the lock to keep it open when you press Escape.
-- **Where to get it.** The nearest trainer or vendor for your faction with its zone and coordinates. Click it to put a waypoint on your map.
-- **Step list and tooltips.** Every step is in the list with its skill range and colour; hover for the recipe tooltip and the materials it needs.
-- **Settings.** The gear in the book's header opens a small window: minimap icon on/off, open the guide with a profession window, and select recipes when you click them.
-- **Minimap button.** Left-click opens the book, drag moves it, right-click opens the settings, Ctrl+right-click hides it.
-- **Live trade-window guide.** When a profession window is open, the step-by-step guide appears beside it.
+**[Features](#features) | [Installation](#installation) | [Commands](#commands) | [Compatibility](#compatibility) | [Support](#support)**
 
-## Installation
-
-1. Install [RGX-Framework](https://github.com/RGXMods/RGX-Framework) **2.20.0 or later** (required).
-2. Copy the `RGXProfessions` folder into your WoW Forever `Interface\AddOns` folder.
-3. Restart the client (or `/reload`) and enable both addons.
-
-## Commands
-
-| Command | Effect |
-|---|---|
-| `/prof` | Open or close the book |
-| `/prof book` | Open the book |
-| `/prof show` | Open the trade-window guide, or the profession menu if no window is open |
-| `/prof show <profession>` | Open the guide for a profession (partial names work) |
-| `/prof preview <profession> <skill>` | Preview the steps for a skill level |
-| `/prof tips <profession>` | Print what Forever changed, tips and kit for a profession |
-| `/prof settings` | Open the settings window |
-| `/prof icon on/off` | Show or hide the minimap button |
-
-## Language support
-
-RGXProfessions is localized for all twelve WoW client locales: enUS (base), deDE, esES, esMX, frFR, itIT, koKR, ptBR, ptPT, ruRU, zhCN and zhTW. Every user-visible string comes from `Constants/Localization.lua`, selected by the client's locale with automatic fallback to English.
-
-## Compatibility
-
-- WoW Forever (Interface 16001).
-- Requires RGX-Framework 2.20.0 or later. RGXProfessions draws nothing itself: its windows, cards, headers and buttons come from the framework's **RGX Material Round** interface style, in RGXProfessions' own colours, and no other addon's theme is touched.
-- WoW Forever (Interface 16001). This build ships the WoW Forever data set only; Classic, Cataclysm and Mists are not packaged.
-
-## Data
-
-All twelve professions carry the current Forever data. The eight crafting professions have full 1-300 routes with expected craft counts, skill-up colours and per-craft reagents; Fishing, Herbalism, Mining and Skinning have gathering brackets with Alliance and Horde zones.
-## Support
-
-Part of the [RealmGX](https://realmgx.com) community project. Join us at discord.gg/N7kdKAHVVF.
-
-- **Buy Me a Coffee:** [Donate](https://www.buymeacoffee.com/donniedice)
-- **Donate via CashApp:** [Donate](https://bit.ly/3fyxxSU)
-- **Star on GitHub:** [RGX | Professions](https://github.com/RGXMods/RGXProfessions)
-
-## Credits
-
-- Built in-house by DonnieDice for RealmGX.
+</div>
 
 ---
 
-**Made with by the** RealmGX Community
-**Lead Developer:** [DonnieDice](https://github.com/donniedice)
+## <span style="color:#8B1538">What Is RGX | Professions?</span>
 
-<img src="Media/kiwi.gif" width="15" height="15"> **The Kiwi Says:** *"Level up your professions the fast way. Bwwiiiee."*
+Open the book, pick a profession, and see exactly what to craft or gather
+next: how many, what it takes, and where to get it. Every route is built for
+the current Forever data set, with live material counts pulled from your bags
+and bank.
 
-[Join our Discord Community](https://discord.gg/N7kdKAHVVF) | [Star us on GitHub](https://github.com/RGXMods/RGXProfessions) | [Support Development](https://www.buymeacoffee.com/donniedice)
+## <span style="color:#8B1538">Features</span>
 
-**<img src="Media/kiwi.gif" width="18" height="18"> <span style="color:#8B1538;">R</span><span style="color:#8B1538;">G</span><span style="color:#8B1538;">X</span> <span style="color:#4ecdc4;">Mods</span> <span style="color:#3598db;">-</span> <span style="color:#7598b6;">Powered by </span> <span style="color:#8B1538;">R</span><span style="color:#7598b6;">ealm</span><span style="color:#8B1538;">G</span><span style="color:#8B1538;">X</span> <span style="color:#7598b6;">Community</span>**
+| | Feature | What it provides |
+|---|---|---|
+| | **The book** | One window with a tile per profession, live skill, and a progress bar |
+| | **Next Up** | The current step with remaining crafts, the one-line instruction, and skill-up range |
+| | **Materials with live counts** | Every reagent against what you have, plus a total to the cap |
+| | **Materials to Max** | A resizable overlay with a tab per rank, totals bar, and Have/Need list |
+| | **Where to get it** | Nearest trainer or vendor for your faction, with a map waypoint |
+| | **Step list and tooltips** | Every step with its skill range, recipe tooltip, and required materials |
+| | **Live trade-window guide** | The step-by-step guide appears beside an open profession window |
+| | **Settings and minimap** | Auto-open options, recipe selection, and a movable minimap button |
+| | **Twelve client locales** | Native text for every supported WoW language, with English fallback |
+
+> Fishing, Herbalism, Mining, and Skinning use gathering brackets with
+> Alliance and Horde zones instead of craft counts.
+
+## <span style="color:#8B1538">Commands</span>
+
+```text
+/prof                              # Open or close the book
+/prof book                         # Open the book
+/prof show                         # Open the trade-window guide or the profession menu
+/prof show <profession>            # Open a profession's guide (partial names work)
+/prof preview <profession> <skill> # Preview steps at a skill level
+/prof tips <profession>            # Print Forever changes, tips, and kit
+/prof settings                     # Open the settings window
+/prof icon on | off                # Show or hide the minimap button
+```
+
+## <span style="color:#8B1538">Compatibility and Requirements</span>
+
+- **WoW Forever** — `16001`
+- [RGX-Framework](https://github.com/RGXMods/RGX-Framework) 2.20.0 or later is required.
+- This build ships the Forever data set only; Classic, Cataclysm, and Mists are not packaged.
+
+RGX | Professions draws nothing itself: windows, cards, headers, and buttons
+come from the framework's Material Round style in this addon's own colours,
+and no other addon's theme is touched.
+
+## <span style="color:#8B1538">Installation</span>
+
+1. Install [RGX-Framework](https://github.com/RGXMods/RGX-Framework) **2.20.0 or later**.
+2. Install RGX | Professions from [CurseForge](https://www.curseforge.com/wow/addons/rgx-profession-leveling-guide), [GitHub Releases](https://github.com/RGXMods/RGXProfessions/releases), or copy the `RGXProfessions` folder into `Interface/AddOns`.
+3. Restart the client or `/reload`, then enable both addons.
+4. Type `/prof` to open the book.
+
+## <span style="color:#8B1538">Configuration</span>
+
+The gear in the book's header opens the settings window: toggle the minimap
+icon, open the guide with a profession window, and select recipes when you
+click them.
+
+- **Materials to Max** resizes by dragging the corner, scales with Ctrl+scroll, and stays open on Escape when locked.
+- **Minimap button:** left-click opens the book, drag moves it, right-click opens settings, Ctrl+right-click hides it.
+
+## <span style="color:#8B1538">Troubleshooting</span>
+
+- **Counts look wrong** — the totals read your bags and bank; open the bank once so the addon can cache it.
+- **No route for a profession** — the Forever data set covers all twelve professions; recheck that the selected profession matches the open window.
+- **Waypoint did not appear** — trainers and vendors are faction-specific; the route only pins the one available to your character.
+- **Layout looks off** — update RGX-Framework; the interface style comes from the framework version.
+
+## <span style="color:#8B1538">Support</span>
+
+- **Discord:** [RealmGX](https://discord.gg/N7kdKAHVVF)
+- **Issues and source:** [GitHub](https://github.com/RGXMods/RGXProfessions)
+- **Development:** [GitLab](https://gitlab.dicematrix.cloud/rgxmods/warcraft/RGXProfessions)
+
+## <span style="color:#8B1538">License</span>
+
+See [`LICENSE`](LICENSE).
+
+---
+
+<div align="center">
+
+**Part of the [RealmGX](https://realmgx.com) community project.**
+
+</div>
