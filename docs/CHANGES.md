@@ -1,3 +1,7 @@
+# RGXProfessions v0.4.16 - 2026-12-13
+
+- Match the in-game guide and options icons to the CurseForge listing.
+
 ## v0.4.15 - 2026-12-10
 
 Requires **RGX-Framework 2.20.0 or later**.
