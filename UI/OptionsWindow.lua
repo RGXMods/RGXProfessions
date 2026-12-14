@@ -112,7 +112,7 @@ function RGXProf.OptionsWindow:CreateOptionsPanel()
         theme = { primary = RGXProf.Brand.primary, accent = RGXProf.Brand.accent },
         sidebarTitle = RGXProf.BrandTitle("Professions"),
         subtitle = L("SETTINGS_TITLE", "RGX Professions Settings"),
-        icon = "Interface\\AddOns\\RGX-Framework\\media\\square.tga",
+        icon = "Interface\\AddOns\\RGXProfessions\\Media\\RGXIcon.tga",
         version = "v" .. tostring(GetMeta("Version") or ""):gsub("^v+", ""),
         author = "DonnieDice",
         brand = "|cff8b4b5cRGX|r |cffffd700Mods|r",

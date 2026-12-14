@@ -558,7 +558,7 @@ local function BuildFrame(self)
     f.headerIcon = header:CreateTexture(nil, "ARTWORK")
     f.headerIcon:SetSize(48, 48)
     f.headerIcon:SetPoint("TOPLEFT", 12, -4)
-    f.headerIcon:SetTexture("Interface\\AddOns\\RGX-Framework\\media\\square.tga")
+    f.headerIcon:SetTexture("Interface\\AddOns\\RGXProfessions\\Media\\RGXIcon.tga")
 
     f.headerTitle = header:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     f.headerTitle:SetPoint("LEFT", f.headerIcon, "RIGHT", 10, 10)
@@ -1784,7 +1784,7 @@ function RGXProf.BookWindow:Show()
     local professionID = self:GetCurrentProfession()
     if professionID then
         local prof = RGXProf.Constants.Professions[professionID]
-        self.frame.headerIcon:SetTexture(prof.icon or "Interface\\AddOns\\RGX-Framework\\media\\square.tga")
+        self.frame.headerIcon:SetTexture(prof.icon or "Interface\\AddOns\\RGXProfessions\\Media\\RGXIcon.tga")
         self.frame.headerTitle:SetText(BrandTitle(prof.name))
         UpdateProgressFrame(self.frame, professionID)
 
@@ -1797,7 +1797,7 @@ function RGXProf.BookWindow:Show()
         self:FitWindow()
     else
         ResetAutoHeight(self)
-        self.frame.headerIcon:SetTexture("Interface\\AddOns\\RGX-Framework\\media\\square.tga")
+        self.frame.headerIcon:SetTexture("Interface\\AddOns\\RGXProfessions\\Media\\RGXIcon.tga")
         self.frame.headerTitle:SetText(BrandTitle("Professions"))
         self.frame.progressLabel:SetText("")
         self.frame.progress:SetMinMaxValues(0, 1)
