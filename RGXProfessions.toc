@@ -6,7 +6,7 @@
 ## X-Discord: discord.gg/N7kdKAHVVF
 ## Category: RGX
 ## Group: RGX
-## Version: v0.4.17
+## Version: v0.4.18
 ## RequiredDeps: RGX-Framework
 ## X-RGX-Framework-MinVersion: 2.20.0
 ## SavedVariables: RGXProf_Settings, RGXProf_SimResults
@@ -16,6 +16,7 @@
 ## X-Category: Professions
 ## X-License: MIT
 ## X-Curse-Project-ID: 1793469
+## X-Wago-ID: jK8WOx6y
 ## X-WoWI-ID: 27306
 ## X-Localizations: enUS, deDE, esES, esMX, frFR, itIT, koKR, ptBR, ptPT, ruRU, zhCN, zhTW
 
