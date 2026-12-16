@@ -1,4 +1,8 @@
-# RGXProfessions v0.4.17 - 2026-12-16
+# RGXProfessions v0.4.18 - 2026-12-16
+
+- Published to Wago Addons alongside CurseForge, WoWInterface and GitHub Releases.
+
+## v0.4.17 - 2026-12-16
 
 - Group Professions with the other RGX addons in the AddOns list. Its matching guide, options, and listing icon is unchanged.
 - Publish release titles with a single separator.
