@@ -4,9 +4,9 @@
 ## Notes: The profession leveling bible for WoW Forever. Browse every leveling path, recipe, and reagent like a book.|n|r  |cff8B1538/prof|r to open.
 ## Author: DonnieDice
 ## X-Discord: discord.gg/N7kdKAHVVF
-## Category: RealmGX
-## Group: RealmGX
-## Version: v0.4.16
+## Category: RGX
+## Group: RGX
+## Version: v0.4.17
 ## RequiredDeps: RGX-Framework
 ## X-RGX-Framework-MinVersion: 2.20.0
 ## SavedVariables: RGXProf_Settings, RGXProf_SimResults
