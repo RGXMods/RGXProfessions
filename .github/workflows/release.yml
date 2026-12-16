@@ -1,8 +1,6 @@
 name: Package and Release
 
-# This addon owns its release pipeline: it builds the GitHub release and posts
-# the release card. CurseForge packages tagged commits on its own, so there is
-# deliberately no CurseForge upload here (that would duplicate the file).
+# Packages tagged commits and publishes to GitHub and configured storefronts.
 
 on:
   push:
@@ -33,6 +31,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Check out the shared release publisher
+        uses: actions/checkout@v4
+        with:
+          repository: RGXMods/RGX-Framework
+          ref: 114bd2054a56b7aaddd26e0e0065dc270949d469
+          path: .framework-source
+          persist-credentials: false
 
       - name: Install jq
         run: sudo apt-get update && sudo apt-get install -y jq
@@ -147,7 +153,7 @@ jobs:
         run: |
           addon="${{ steps.meta.outputs.addon }}"
           version="${{ steps.meta.outputs.version }}"
-          node tools/release/publish-release.mjs \
+          node .framework-source/tools/release/publish-release.mjs \
             --toc "${addon}.toc" \
             --archive "artifacts/${addon}-v${version#v}.zip" \
             --tag "${GITHUB_REF_NAME}" \

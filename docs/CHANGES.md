@@ -1,4 +1,9 @@
-# RGXProfessions v0.4.16 - 2026-12-13
+# RGXProfessions v0.4.17 - 2026-12-16
+
+- Group Professions with the other RGX addons in the AddOns list. Its matching guide, options, and listing icon is unchanged.
+- Publish release titles with a single separator.
+
+## v0.4.16 - 2026-12-13
 
 - Match the in-game guide and options icons to the CurseForge listing.
 
