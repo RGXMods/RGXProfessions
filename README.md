@@ -69,7 +69,7 @@ and no other addon's theme is touched.
 ## <span style="color:#8B1538">Installation</span>
 
 1. Install [RGX-Framework](https://github.com/RGXMods/RGX-Framework) **2.20.0 or later**.
-2. Install RGX | Professions from [CurseForge](https://www.curseforge.com/wow/addons/rgx-profession-leveling-guide), [GitHub Releases](https://github.com/RGXMods/RGXProfessions/releases), or copy the `RGXProfessions` folder into `Interface/AddOns`.
+2. Install RGX | Professions from [CurseForge](https://www.curseforge.com/wow/addons/rgx-profession-leveling-guide), [Wago Addons](https://addons.wago.io/addons/rgx-professions), [GitHub Releases](https://github.com/RGXMods/RGXProfessions/releases), or copy the `RGXProfessions` folder into `Interface/AddOns`.
 3. Restart the client or `/reload`, then enable both addons.
 4. Type `/prof` to open the book.
 
